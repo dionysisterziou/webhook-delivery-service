@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from webhook_delivery_service.delivery_logs import log_event
@@ -16,7 +16,8 @@ async def schedule_due_webhook_retries(
     result = await session.scalars(
         select(WebhookDelivery)
         .where(
-            WebhookDelivery.status == "retry_scheduled",
+            # Keep the partial index eligible for generic prepared plans.
+            WebhookDelivery.status == literal("retry_scheduled", literal_execute=True),
             WebhookDelivery.next_attempt_at <= now,
         )
         .order_by(

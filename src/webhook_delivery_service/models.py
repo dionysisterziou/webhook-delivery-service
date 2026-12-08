@@ -6,12 +6,14 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Integer,
     MetaData,
     String,
     Text,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -43,6 +45,12 @@ class WebhookDelivery(Base):
                 ")"
             ),
             name="valid_status",
+        ),
+        Index(
+            "idx_retry_scheduled",
+            "next_attempt_at",
+            "id",
+            postgresql_where=text("status = 'retry_scheduled'"),
         ),
     )
 
